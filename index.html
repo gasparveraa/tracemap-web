@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trace Map · Pinta el mundo por donde pasas</title>
+<title>Trace Map · ¿Cuánto mundo has visto de verdad?</title>
 <meta name="description" content="Trace Map pinta en tu mapa cada calle que pisas. Desbloquea monumentos, colecciona países y descubre cuánto mundo has visto. Apúntate y te avisamos cuando salga.">
 <meta name="theme-color" content="#0B1433">
-<meta property="og:title" content="Trace Map · Pinta el mundo por donde pasas">
-<meta property="og:description" content="Cada calle que pisas se pinta en tu mapa. Apúntate y te avisamos cuando salga.">
+<meta property="og:title" content="Trace Map · ¿Cuánto mundo has visto de verdad?">
+<meta property="og:description" content="Toca los países donde has estado y descubre qué parte del mundo conoces. Apúntate a Trace Map y te avisamos cuando salga.">
 <meta property="og:image" content="https://tracemapapp.com/img/og.jpg">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -129,7 +129,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;flex-wrap:wrap}.faq a{color:var(--ink)}
 
 @media (max-width:900px){
- .hero .hgrid{grid-template-columns:1fr;gap:20px}
+ .hero .hgrid{grid-template-columns:minmax(0,1fr);gap:20px}
  .phones{height:470px;margin:10px auto 0;width:min(100%,420px)}
  .phone{width:210px;border-radius:36px;padding:7px}.phone img{border-radius:30px}
  .phone.a{right:auto;left:0}.phone.b{right:0;top:50px}
@@ -141,6 +141,84 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
 }
 @media (max-width:420px){.row button{padding:14px 18px}.phone{width:180px}.phones{height:410px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+
+/* ===== Nuevo: juego del mapa ===== */
+.perk{display:flex;align-items:center;gap:12px;margin:18px 0 0;max-width:470px;font-size:15px;color:#d3dbf0}
+.perk i{flex:none;width:34px;height:38px;background:linear-gradient(160deg,#ffe58a,#ffb300);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center}
+.perk i svg{width:16px;height:16px;fill:#7a4b00}
+.perk b{color:var(--ink)}
+
+.play{padding:88px 0 96px;background:radial-gradient(70% 90% at 50% 0,#16307a 0,#0e1a40 45%,var(--navy) 80%);border-top:1px solid var(--line)}
+.play .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.play h2{margin:0 0 10px}
+.score{display:flex;align-items:baseline;gap:14px}
+.score .pct{font:800 clamp(56px,9vw,104px)/.9 var(--hd);letter-spacing:-.05em;color:var(--gold);font-variant-numeric:tabular-nums}
+.score .pct small{font-size:.42em;letter-spacing:-.02em}
+.score .sl{font-weight:700;color:var(--mute);line-height:1.3}
+.score .sl b{display:block;color:var(--ink);font:800 20px var(--hd);letter-spacing:-.02em}
+.mapbox{position:relative;margin-top:34px;border-radius:28px;background:#081032;box-shadow:inset 0 0 0 1px var(--line);padding:18px 14px 10px;overflow:hidden}
+#world{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#world path,#world circle{fill:#24305a;stroke:#0b1433;stroke-width:.6;cursor:pointer;transition:fill .25s}
+#world .t{fill:#1a2346;cursor:default}
+#world path:hover,#world circle:hover{fill:#3a4a82}
+#world .t:hover{fill:#1a2346}
+#world .on,#world .on:hover{fill:var(--blue)}
+#world .pop{animation:pop .5s ease-out}
+@keyframes pop{0%{fill:var(--gold)}100%{fill:var(--blue)}}
+#world circle{stroke:#9fb2ff;stroke-width:.8}
+.tip{position:absolute;pointer-events:none;background:#fff;color:var(--navy);font:700 13px var(--tx);padding:5px 10px;border-radius:99px;white-space:nowrap;transform:translate(-50%,-140%);opacity:0;transition:opacity .15s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.find{position:relative;flex:1 1 260px;max-width:380px}
+.find input{width:100%;border:0;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 16px var(--tx);padding:13px 18px}
+.find input::placeholder{color:#8f9bc0}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border-radius:18px;padding:6px;margin:0;list-style:none;z-index:5;box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+.sug[hidden]{display:none}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px 12px;font:600 16px var(--tx);color:var(--navy);cursor:pointer}
+.sug button:hover,.sug button.hl{background:#eef1fb}
+.ghost{border:0;background:none;color:var(--mute);font:700 15px var(--tx);cursor:pointer;padding:10px 6px;text-decoration:underline;text-underline-offset:3px}
+.ghost:hover{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:10px}
+.chips button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;background:rgba(46,91,255,.22);box-shadow:inset 0 0 0 1px rgba(46,91,255,.6);color:var(--ink);font:700 14px var(--tx);padding:7px 12px;cursor:pointer}
+.chips button::after{content:"×";font-size:17px;line-height:1;color:var(--mute)}
+.hint{color:var(--mute);font-size:15px;margin:14px 0 0}
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:32px;align-items:center;margin-top:34px;padding:30px;border-radius:28px;background:linear-gradient(135deg,rgba(46,91,255,.28),rgba(255,196,0,.10));box-shadow:inset 0 0 0 1px rgba(46,91,255,.45)}
+.result[hidden]{display:none}
+.result h3{font:800 clamp(22px,2.6vw,30px)/1.15 var(--hd);letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.result p{margin:0;color:#d3dbf0}
+.result .sh{margin-top:16px;border:0;border-radius:99px;background:rgba(255,255,255,.12);color:var(--ink);font:800 14px var(--tx);padding:10px 16px;cursor:pointer}
+.result .sh:hover{background:rgba(255,255,255,.2)}
+
+/* ===== Nuevo: legendarios ===== */
+.legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+.leg{position:relative;margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/5;background:#14204a;box-shadow:0 0 0 1.5px rgba(255,196,0,.55)}
+.leg img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.leg:hover img{transform:scale(1.05)}
+.leg figcaption{position:absolute;inset:auto 0 0 0;padding:44px 16px 15px;background:linear-gradient(transparent,rgba(5,9,29,.92))}
+.leg b{display:block;font:800 17px/1.15 var(--hd);letter-spacing:-.02em}
+.leg span{font-size:14px;color:#cfd6ee}
+.leg i{position:absolute;top:12px;left:12px;width:30px;height:34px;background:linear-gradient(160deg,#ffe58a,#ffb300);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.tiers div{padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 50%,transparent)}
+.tiers b{display:block;font:800 24px var(--hd);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tiers span{font-weight:700;font-size:14px;color:color-mix(in srgb,var(--c) 60%,#fff)}
+.credit{margin:16px 0 0;font-size:13px;color:#7f8bb0}
+.credit a{color:#9aa6cc}
+
+/* ===== Nuevo: barra fija en el móvil ===== */
+.stick{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:99px;background:rgba(11,20,51,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 1px var(--line),0 18px 40px -12px rgba(0,0,0,.7);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stick b{font-size:15px}
+.stick a{flex:none;text-decoration:none;border-radius:99px;background:var(--blue);color:#fff;font:800 15px var(--tx);padding:12px 18px}
+.stick.on{transform:none}
+@media (max-width:900px){
+ .stick{display:flex}
+ .result{grid-template-columns:1fr;padding:22px}
+ .legs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mapbox{padding:10px 4px 6px;border-radius:20px;margin-top:24px}
+ .play{padding:64px 0 72px}
+ .score .pct{font-size:64px}
+}
+@media (prefers-reduced-motion:reduce){#world .pop{animation:none}.leg img{transition:none}.stick{transition:none}}
 </style>
 </head>
 <body>
@@ -151,9 +229,9 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
   <a class="ig" href="https://instagram.com/tracemap_app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@tracemap_app</a>
  </div>
  <div class="wrap hgrid">
-  <div>
-   <h1>Pinta el mundo por donde pasas</h1>
-   <p class="lead">Cada calle que pisas se pinta en tu mapa. Desbloquea monumentos, colecciona países y descubre cuánto mundo has visto de verdad.</p>
+  <div id="apuntate">
+   <h1>¿Cuánto mundo has visto de verdad?</h1>
+   <p class="lead">Trace Map pinta en tu mapa cada calle que pisas, desbloquea monumentos y te dice qué parte del mundo conoces. Apúntate gratis y te avisamos el día que salga.</p>
    <div class="join" data-join>
     <form novalidate>
      <div class="row"><input type="email" name="email" placeholder="Tu email" autocomplete="email" required aria-label="Tu email"><button type="submit">Apuntarme</button></div>
@@ -162,6 +240,7 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
     </form>
     <div class="done" role="status"><b>¡Ya estás dentro!</b><p class="dtx">Te avisaremos por email el día que salga.</p><button type="button" data-share>Compartir con amigos</button></div>
    </div>
+   <p class="perk"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 16.7 6.1 20l1.4-6.6-5-4.5 6.6-.7z"/></svg></i><span>Los primeros en apuntarse tendrán la medalla <b>Pionero</b> el día que salga.</span></p>
    <div class="count" hidden><p><strong data-n>0</strong> personas apuntadas · sale cuando seamos <strong data-goal>1.000</strong></p><div class="bar"><i></i></div></div>
   </div>
   <div class="phones" aria-hidden="true">
@@ -172,26 +251,74 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
 </header>
 
 <main>
+ <section class="play" id="prueba" aria-labelledby="ph">
+  <div class="wrap">
+   <div class="head">
+    <div>
+     <h2 id="ph">Pruébalo: toca los países donde has estado</h2>
+     <p class="sub">Así empieza tu mapa en Trace Map. Después, la app lo va pintando calle a calle.</p>
+    </div>
+    <div class="score" aria-live="polite"><span class="pct"><span data-pct>0</span><small>%</small></span><span class="sl"><b data-rank>del mundo</b><span data-nc>0 de 197 países</span></span></div>
+   </div>
+   <div class="mapbox"><svg id="world" role="group" aria-label="Mapa del mundo: toca un país para marcarlo"></svg><span class="tip" aria-hidden="true"></span></div>
+   <div class="tools">
+    <div class="find"><input id="fq" type="search" placeholder="O escribe un país…" autocomplete="off" aria-label="Buscar un país" aria-controls="fs"><ul class="sug" id="fs" hidden></ul></div>
+    <button type="button" class="ghost" data-clear hidden>Borrar todo</button>
+   </div>
+   <div class="chips" aria-label="Países marcados"></div>
+   <p class="hint" data-hint>Empieza por el tuyo.</p>
+   <div class="result" hidden>
+    <div>
+     <h3 data-rh></h3>
+     <p data-rp>Y eso es solo por países. Trace Map te dirá cuántas calles, provincias y monumentos has pisado de verdad.</p>
+     <button type="button" class="sh" data-shareres>Retar a un amigo</button>
+    </div>
+    <div class="join" data-join>
+     <form novalidate>
+      <div class="row"><input type="email" name="email" placeholder="Tu email" autocomplete="email" required aria-label="Tu email"><button type="submit">Apuntarme</button></div>
+      <label class="ok"><input type="checkbox" name="ok" required><span>Quiero que me aviséis por email cuando salga Trace Map. Solo para eso.</span></label>
+      <p class="msg" role="status"></p>
+     </form>
+     <div class="done" role="status"><b>¡Ya estás dentro!</b><p class="dtx">Te avisaremos por email el día que salga.</p><button type="button" data-share>Compartir con amigos</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
  <section class="how">
   <div class="wrap">
    <h2>Así funciona</h2>
    <p class="sub">Tú vives tu vida. Trace Map se encarga de dibujarla.</p>
    <ol class="steps">
     <li><b>Sal a la calle</b><p>Al caminar, ir en bici o viajar, la app pinta los hexágonos por los que pasas. Aunque la lleves cerrada en el bolsillo.</p></li>
-    <li><b>Desbloquea lugares</b><p>Al pasar cerca de un monumento, un parque natural o un centro histórico, lo sellas en tu pasaporte.</p></li>
+    <li><b>Desbloquea lugares</b><p>Al pasar cerca de un monumento, un parque natural o una gran ciudad, lo sellas en tu pasaporte.</p></li>
     <li><b>Completa tu mapa</b><p>Mira qué parte del mundo has visto, qué provincias te faltan y compite con tus amigos.</p></li>
    </ol>
   </div>
  </section>
 
- <section>
+ <section aria-labelledby="lh">
   <div class="wrap">
-   <h2>11.679 lugares que coleccionar</h2>
-   <p class="sub">Repartidos por 197 países. Cuanto más difícil de conseguir, más brilla en tu pasaporte.</p>
-   <div class="rar"><span style="--c:#a3adc2"><i></i>Comunes</span><span style="--c:#1e88ff"><i></i>Raros</span><span style="--c:#a646ff"><i></i>Épicos</span><span style="--c:#ffb700"><i></i>Legendarios</span></div>
+   <h2 id="lh">8 legendarios. ¿Cuántos tienes?</h2>
+   <p class="sub">Las siete maravillas del mundo moderno y la Gran Pirámide. Si las visitas, brillan en dorado en tu pasaporte.</p>
+   <div class="legs" data-legs></div>
+   <div class="tiers">
+    <div style="--c:#ffb700"><b>8</b><span>Legendarios</span></div>
+    <div style="--c:#a646ff"><b>90</b><span>Épicos</span></div>
+    <div style="--c:#1e88ff"><b>1.877</b><span>Raros</span></div>
+    <div style="--c:#a3adc2"><b>9.704</b><span>Comunes</span></div>
+   </div>
+   <p class="credit">Fotos: Wikimedia Commons (<span data-credits></span>).</p>
+  </div>
+ </section>
+
+ <section class="how">
+  <div class="wrap">
+   <h2>Todo tu viaje, en tu bolsillo</h2>
+   <p class="sub">11.679 lugares en 197 países y 3.690 provincias que completar.</p>
    <div class="show">
     <figure><div class="shot"><img src="img/pasaporte.webp" alt="Pasaporte de Trace Map con los lugares sellados por rareza" loading="lazy" width="600" height="1298"></div><figcaption><b>Tu pasaporte</b><span>Países pisados y lugares sellados, del Coliseo a la Alhambra.</span></figcaption></figure>
-    <figure><div class="shot"><img src="img/perfil.webp" alt="Perfil con nivel, porcentaje del mundo, países, provincias y lugares" loading="lazy" width="600" height="1298"></div><figcaption><b>Tu perfil</b><span>Sube de nivel y mira tu % del mundo, provincias y kilómetros.</span></figcaption></figure>
+    <figure><div class="shot"><img src="img/perfil.webp" alt="Perfil con nivel, porcentaje del mundo, países, provincias y lugares" loading="lazy" width="600" height="1298"></div><figcaption><b>Tu perfil</b><span>Sube de nivel, gana medallas y mira tu % del mundo.</span></figcaption></figure>
     <figure><div class="shot"><img src="img/ranking.webp" alt="Ranking con amigos" loading="lazy" width="600" height="1298"></div><figcaption><b>Tus amigos</b><span>Compara vuestros mapas y descubre quién ha visto más mundo.</span></figcaption></figure>
    </div>
   </div>
@@ -218,6 +345,7 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
    <h2>Dudas</h2>
    <div class="faq">
     <details><summary>¿Cuándo sale Trace Map?</summary><p>Cuando lleguemos a <span data-goal>1.000</span> personas apuntadas. Ese día te mandamos un email para que seas de los primeros en tenerla.</p></details>
+    <details><summary>¿Apuntarse cuesta algo?</summary><p>No, es gratis. Solo te pedimos el email para avisarte.</p></details>
     <details><summary>¿Tengo que llevar la app abierta?</summary><p>No. Trace Map pinta tu mapa aunque la tengas cerrada y el móvil bloqueado en el bolsillo.</p></details>
     <details><summary>¿Gasta mucha batería?</summary><p>Está pensada para gastar poco: cuando llevas un rato quieto apaga el GPS, y mientras te mueves pide tu posición lo justo para pintar. Si prefieres no pintar calles, también puedes desbloquear lugares y países casi sin gastar.</p></details>
     <details><summary>¿Y si no quiero dar mi ubicación?</summary><p>Puedes usarla igualmente: toca en el mapa los países y provincias donde has estado y márcalos tú.</p></details>
@@ -229,8 +357,8 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
 
  <section class="end">
   <div class="wrap">
-   <h2>¿Cuánto mundo has visto?</h2>
-   <p class="sub">Apúntate y sé de los primeros en descubrirlo.</p>
+   <h2>El mundo es grande. ¿Cuánto llevas?</h2>
+   <p class="sub">Apúntate gratis y sé de los primeros en descubrirlo.</p>
    <div class="join" data-join>
     <form novalidate>
      <div class="row"><input type="email" name="email" placeholder="Tu email" autocomplete="email" required aria-label="Tu email"><button type="submit">Apuntarme</button></div>
@@ -243,6 +371,8 @@ footer a{text-decoration:none;font-weight:700}footer .fl{display:flex;gap:22px;f
   </div>
  </section>
 </main>
+
+<div class="stick" aria-hidden="true"><b>Sé de los primeros en tenerla</b><a href="#apuntate" tabindex="-1">Apuntarme</a></div>
 
 <footer>
  <div class="wrap"><span>© 2026 Trace Map</span><span class="fl"><a href="mailto:tracemapcontact@gmail.com">tracemapcontact@gmail.com</a><a href="https://instagram.com/tracemap_app" target="_blank" rel="noopener">Instagram · @tracemap_app</a></span></div>
@@ -272,7 +402,7 @@ document.querySelectorAll('[data-join]').forEach(box=>{
   if(!f.ok.checked){msg.className='msg err';msg.textContent='Marca la casilla para que podamos avisarte.';return}
   if(!LISTA){msg.className='msg err';msg.textContent='Las inscripciones abren muy pronto. Síguenos en Instagram para enterarte.';return}
   btn.disabled=true;btn.textContent='Apuntando…';
-  try{const r=await fetch(LISTA,{method:'POST',body:JSON.stringify({email,origen:location.hash.slice(1)||'web'})});const d=await r.json();
+  try{const r=await fetch(LISTA,{method:'POST',body:JSON.stringify({email,origen:location.hash.slice(1)||'web',paises:window.tmPaises?tmPaises():0})});const d=await r.json();
    if(!d.ok)throw new Error(d.error||'x');
    document.querySelectorAll('[data-join]').forEach(b=>{b.classList.add('sent');b.querySelector('.dtx').textContent=d.nuevo?`Eres la persona número ${fmt(d.total)}. Te avisaremos por email el día que salga.`:'Ya estabas apuntado con este email. Te avisaremos el día que salga.'});
    showCount(+d.total);try{localStorage.setItem('tm-apuntado','1')}catch(e){}
@@ -297,6 +427,59 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-share]')
   path.forEach((cell,i)=>{const last=i===path.length-1;const go=()=>{cell.p.setAttribute('fill',last?'rgba(255,196,0,.55)':'rgba(46,91,255,'+(0.16+((i*37)%5)/30)+')');cell.p.setAttribute('stroke',last?'rgba(255,196,0,.8)':'rgba(120,150,255,.25)')};
    still?go():setTimeout(go,300+i*55)})};
  draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,250)})})();
+
+/* ===== El juego: toca los países donde has estado ===== */
+(function(){const svg=document.getElementById('world');if(!svg)return;const ns='http://www.w3.org/2000/svg',box=svg.parentNode,tip=box.querySelector('.tip');
+ const RANKS=[[80,'Leyenda'],[40,'Nómada'],[20,'Aventurero'],[10,'Trotamundos'],[5,'Explorador'],[2,'Viajero'],[1,'Primeros pasos']];
+ const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ let C=[],EL={},sel=new Set();try{sel=new Set(JSON.parse(localStorage.getItem('tm-paises')||'[]'))}catch(e){}
+ const $=q=>document.querySelector(q),N=197;
+ function update(pop){const n=sel.size,p=n/N*100,pt=n&&p<1?'<1':String(Math.round(p));
+  $('[data-pct]').textContent=pt;$('[data-nc]').textContent=`${n} de ${N} países`;
+  const rk=RANKS.find(([m])=>n>=m);$('[data-rank]').textContent=rk?rk[1]:'del mundo';
+  for(const [iso,el] of Object.entries(EL)){const on=sel.has(iso);el.classList.toggle('on',on);if(on&&iso===pop){el.classList.remove('pop');el.getBoundingClientRect();el.classList.add('pop')}}
+  const chips=$('.chips');chips.innerHTML='';[...sel].map(i=>C.find(c=>c[0]===i)).filter(Boolean).sort((a,b)=>a[1].localeCompare(b[1],'es')).forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c[1];b.setAttribute('aria-label','Quitar '+c[1]);b.onclick=()=>tog(c[0]);chips.append(b)});
+  $('[data-clear]').hidden=!n;$('[data-hint]').hidden=n>0;
+  const r=$('.result');r.hidden=!n;
+  if(n)$('[data-rh]').textContent=n===1?'Has pisado 1 país. Y el mundo tiene 197.':`Has pisado ${n} países: el ${pt}% del mundo.`;
+  try{localStorage.setItem('tm-paises',JSON.stringify([...sel]))}catch(e){}}
+ function tog(iso){sel.has(iso)?sel.delete(iso):sel.add(iso);update(iso)}
+ fetch('world.json').then(r=>r.json()).then(W=>{svg.setAttribute('viewBox',`0 -4 ${W.w} ${W.h+8}`);C=W.c.filter(c=>c[3]);
+  const g=document.createElementNS(ns,'g');
+  for(const c of W.c){let el;if(c[2]){el=document.createElementNS(ns,'path');el.setAttribute('d',c[2])}else{el=document.createElementNS(ns,'circle');el.setAttribute('cx',c[4]);el.setAttribute('cy',c[5]);el.setAttribute('r',3.2)}
+   if(c[3]){EL[c[0]]=el;el.dataset.iso=c[0];el.dataset.n=c[1]}else el.setAttribute('class','t');g.append(el)}
+  svg.append(g);update()}).catch(()=>{box.hidden=true});
+ svg.addEventListener('click',e=>{const t=e.target.closest('[data-iso]');if(t)tog(t.dataset.iso)});
+ svg.addEventListener('pointermove',e=>{const t=e.target.closest('[data-iso]');if(!t||e.pointerType!=='mouse'){tip.style.opacity=0;return}const b=box.getBoundingClientRect();tip.textContent=t.dataset.n;tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.style.opacity=1});
+ svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+ /* Buscador de países */
+ const q=$('#fq'),sug=$('#fs');let hl=0,list=[];
+ const draw=()=>{const v=norm(q.value.trim());if(!v){sug.hidden=true;return}list=C.filter(c=>norm(c[1]).includes(v)).sort((a,b)=>norm(a[1]).indexOf(v)-norm(b[1]).indexOf(v)).slice(0,6);hl=0;
+  sug.innerHTML=list.map((c,i)=>`<li><button type="button" data-p="${c[0]}" class="${i?'':'hl'}">${sel.has(c[0])?'✓ ':''}${c[1]}</button></li>`).join('')||'<li><button type="button" disabled>No encuentro ese país</button></li>';sug.hidden=false};
+ const pick=iso=>{if(!sel.has(iso))tog(iso);q.value='';sug.hidden=true;q.focus()};
+ q.addEventListener('input',draw);
+ q.addEventListener('keydown',e=>{if(sug.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hl=(hl+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('hl',i===hl))}if(e.key==='Enter'&&list[hl]){e.preventDefault();pick(list[hl][0])}if(e.key==='Escape')sug.hidden=true});
+ sug.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)});
+ document.addEventListener('click',e=>{if(!e.target.closest('.find'))sug.hidden=true});
+ $('[data-clear]').onclick=()=>{sel.clear();update()};
+ $('[data-shareres]').onclick=async e=>{const n=sel.size,p=Math.max(1,Math.round(n/N*100));
+  const d={title:'Trace Map',text:`He pisado ${n} ${n===1?'país':'países'}, el ${n/N*100<1?'<1':p}% del mundo. ¿Cuánto mundo has visto tú?`,url:location.origin+'/#prueba'};
+  try{if(navigator.share){await navigator.share(d);return}await navigator.clipboard.writeText(d.text+' '+d.url);e.target.textContent='Copiado, pégalo donde quieras'}catch(err){}};
+ window.tmPaises=()=>sel.size})();
+
+/* ===== Los 8 legendarios con foto ===== */
+(function(){const L=[["Coliseo","Roma, Italia","Colosseo 2020.jpg"],["Gran Pirámide de Guiza","Guiza, Egipto","Great Pyramid of Giza - Pyramid of Khufu.jpg"],["Petra","Jordania","The Treasury, Petra, Jordan5.jpg"],["Gran Muralla China","Badaling, China","The Great Wall of China at Jinshanling-edit.jpg"],["Taj Mahal","Agra, India","Taj Mahal, Agra, India edit3.jpg"],["Chichén Itzá","Yucatán, México","Chichen Itza 3.jpg"],["Machu Picchu","Cuzco, Perú","Machu Picchu, 2023 (012).jpg"],["Cristo Redentor","Río de Janeiro, Brasil","Christ the Redeemer - Cristo Redentor.jpg"]];
+ const fp=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f),esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const box=document.querySelector('[data-legs]');if(!box)return;
+ box.innerHTML=L.map(([n,w,f])=>`<figure class="leg"><img src="${fp(f)}?width=500" alt="${esc(n)}" loading="lazy" onerror="this.remove()"><i aria-hidden="true"></i><figcaption><b>${esc(n)}</b><span>${esc(w)}</span></figcaption></figure>`).join('');
+ document.querySelector('[data-credits]').innerHTML=L.map(([n,,f])=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')})();
+
+/* ===== Barra fija en el móvil: aparece cuando no se ve ningún formulario ===== */
+(function(){const st=document.querySelector('.stick');if(!st||!('IntersectionObserver' in window))return;const vis=new Set();
+ const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?vis.add(e.target):vis.delete(e.target);
+  const done=document.querySelector('.join.sent');st.classList.toggle('on',!vis.size&&!done&&scrollY>300)},{threshold:0});
+ document.querySelectorAll('[data-join],.result:not([hidden])').forEach(j=>io.observe(j));
+ addEventListener('scroll',()=>{if(scrollY<=300)st.classList.remove('on')},{passive:true})})();
 </script>
 </body>
 </html>
