@@ -388,7 +388,9 @@ const fmt=n=>Number(n).toLocaleString('es-ES');
 document.querySelectorAll('[data-goal]').forEach(e=>e.textContent=fmt(OBJETIVO));
 
 /* Contador de apuntados */
-function showCount(n){if(!Number.isFinite(n))return;document.querySelectorAll('.count').forEach(c=>{c.hidden=false;c.querySelector('[data-n]').textContent=fmt(n);requestAnimationFrame(()=>{c.querySelector('.bar i').style.width=Math.min(100,Math.max(2,n/OBJETIVO*100))+'%'})})}
+/* El contador solo se enseña cuando ya hay bastantes apuntados: un 0 o un 3 no anima a nadie */
+const MINIMO=50;
+function showCount(n){if(!Number.isFinite(n)||n<MINIMO)return;document.querySelectorAll('.count').forEach(c=>{c.hidden=false;c.querySelector('[data-n]').textContent=fmt(n);requestAnimationFrame(()=>{c.querySelector('.bar i').style.width=Math.min(100,Math.max(2,n/OBJETIVO*100))+'%'})})}
 if(LISTA)fetch(LISTA+'?accion=contar').then(r=>r.json()).then(d=>showCount(+d.total)).catch(()=>{});
 
 /* Apuntarse */
