@@ -184,13 +184,11 @@ section{position:relative;padding:120px 0}
 
 /* tarjeta de desbloqueo */
 .unlock{display:grid;place-items:center;--c:var(--leg);background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--c) 32%,transparent),transparent 70%),#0a1434;transition:background .6s}
-.ucard{position:relative;width:min(300px,62%);aspect-ratio:3/4;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#0b1433),#14204a 75%);box-shadow:0 0 0 3px var(--c),0 0 60px -6px color-mix(in srgb,var(--c) 70%,transparent),0 40px 60px -20px rgba(0,0,0,.8);opacity:0;transform:scale(.85) rotate(-4deg)}
-.ucard.show{animation:cardin .8s var(--ease) forwards}
-.ucard.out{animation:cardout .45s ease-in forwards}
-@keyframes cardin{0%{opacity:0;transform:translateY(40px) scale(.8) rotate(-8deg)}100%{opacity:1;transform:none}}
-@keyframes cardout{to{opacity:0;transform:translateY(-30px) scale(.9) rotate(5deg)}}
-.ucard .ph{position:absolute;inset:0;display:grid;place-items:center}
-.ucard .ph svg{width:38%;height:38%;fill:rgba(255,255,255,.25)}
+.ucard{position:relative;width:min(300px,62%);aspect-ratio:3/4;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#0b1433),#14204a 75%);box-shadow:0 0 0 3px var(--c),0 0 60px -6px color-mix(in srgb,var(--c) 70%,transparent),0 40px 60px -20px rgba(0,0,0,.8);transition:opacity .45s ease,transform .7s var(--ease)}
+.ucard.out{opacity:0;transform:translateY(-30px) scale(.9) rotate(5deg);transition:opacity .4s ease-in,transform .45s ease-in}
+.ucard.pre{opacity:0;transform:translateY(40px) scale(.82) rotate(-8deg);transition:none}
+.ucard .uph{position:absolute;inset:0;display:grid;place-items:center}
+.ucard .uph svg{width:38%;height:38%;fill:rgba(255,255,255,.25)}
 .ucard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;color:transparent;transition:opacity .3s}
 .ucard::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(5,9,29,.92))}
 .ucard .rb{position:absolute;left:12px;top:12px;z-index:1;display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:99px;background:var(--c);color:#fff;font:800 12px var(--tx);box-shadow:0 4px 12px rgba(0,0,0,.35)}
@@ -303,7 +301,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*::before,*::after{animation:none!important;transition:none!important}
- .rv{opacity:1;transform:none}.ucard{opacity:1;transform:none}.ucard .stamp{opacity:1;transform:rotate(-10deg)}
+ .rv{opacity:1;transform:none}.ucard .stamp{opacity:1;transform:rotate(-10deg)}
 }
 </style>
 </head>
@@ -406,7 +404,7 @@ footer .fl{display:flex;gap:22px;flex-wrap:wrap}
     <div class="fv rv d2">
      <div class="stage unlock" id="unlock" aria-label="Animación: se desbloquean lugares de cada rareza, con su foto" role="img">
       <div class="stack s2"></div><div class="stack s1"></div>
-      <figure class="ucard" data-ucard><span class="ph"><svg viewBox="0 0 24 24"><path d="M2 8l10-6 10 6zM4 10h3v9H4zM10.5 10h3v9h-3zM17 10h3v9h-3zM2 20h20v2H2z"/></svg></span><img alt="" data-uimg><span class="rb"><i></i><span data-ur>Legendario</span></span><figcaption><b data-un></b><span data-uw></span></figcaption><span class="stamp"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>SELLADO</span></span></figure>
+      <figure class="ucard" data-ucard><span class="uph"><svg viewBox="0 0 24 24"><path d="M2 8l10-6 10 6zM4 10h3v9H4zM10.5 10h3v9h-3zM17 10h3v9h-3zM2 20h20v2H2z"/></svg></span><img alt="" data-uimg><span class="rb"><i></i><span data-ur>Legendario</span></span><figcaption><b data-un></b><span data-uw></span></figcaption><span class="stamp"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>SELLADO</span></span></figure>
       <div class="burst" data-burst></div>
      </div>
      <p class="credit">Fotos: Wikimedia Commons.</p>
@@ -696,11 +694,11 @@ function initGlobe(){const cv=$('#globe');if(!cv||!window.d3||!window.topojson)r
  const set=k=>{const [n,w,f,h,r]=L[k],[rn,rc]=RZ[r];img.style.opacity=0;img.dataset.alt=alt(f);img.src=src(f,h);img.alt=n;$('[data-un]').textContent=n;$('[data-uw]').textContent=w;$('[data-ur]').textContent=rn;
   card.classList.remove('r0','r1','r2','r3');card.classList.add('r'+r);stage.style.setProperty('--c',rc);
   $$('[data-tiers] .tier').forEach(t=>t.classList.toggle('on',+t.dataset.t===r))};
- const step=()=>{card.classList.remove('show','stamped');card.classList.add('out');
-  setTimeout(()=>{set(i);card.classList.remove('out');void card.offsetWidth;card.classList.add('show');
+ const step=()=>{card.classList.add('out');
+  setTimeout(()=>{set(i);card.classList.add('pre');card.classList.remove('out','stamped');void card.offsetWidth;card.classList.remove('pre');
    setTimeout(()=>{card.classList.add('stamped');burst.classList.remove('go');void burst.offsetWidth;burst.classList.add('go');
     i=(i+1)%L.length;setTimeout(()=>vis?step():on=false,2100)},850)},450)};
- if(REDUCE){set(0);card.classList.add('show','stamped');return}
+ if(REDUCE){set(0);card.classList.add('stamped');return}
  set(0);new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!on){on=true;step()}}).observe(stage)})();
 
 /* ===== Barra fija en el móvil: aparece cuando no se ve ningún formulario ===== */
