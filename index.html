@@ -587,7 +587,9 @@ const GLOBE_SEQ=[['Spain','España'],['Portugal','Portugal'],['France','Francia'
 function initGlobe(){const cv=$('#globe');if(!cv||!window.d3||!window.topojson)return;
  fetch('data/countries-110m.json').then(r=>r.json()).then(topo=>{
   const feats=topojson.feature(topo,topo.objects.countries).features,land=topojson.feature(topo,topo.objects.land||topo.objects.countries);
-  const seq=GLOBE_SEQ.map(([en,es])=>{const f=feats.find(x=>x.properties.name===en);return f&&{f,es,c:d3.geoCentroid(f)}}).filter(Boolean);
+  /* el pin va al centro de la parte más grande del país (Francia tiene la Guayana: su centro "medio" cae en el mar) */
+  const mainC=f=>{const g=f.geometry;if(g.type!=='MultiPolygon')return d3.geoCentroid(f);let best=null,ba=-1;for(const c of g.coordinates){const p={type:'Polygon',coordinates:c},ar=d3.geoArea(p);if(ar>ba){ba=ar;best=p}}return d3.geoCentroid(best)};
+  const seq=GLOBE_SEQ.map(([en,es])=>{const f=feats.find(x=>x.properties.name===en);return f&&{f,es,c:mainC(f)}}).filter(Boolean);
   const proj=d3.geoOrthographic().clipAngle(90).precision(.6),grat=d3.geoGraticule10();
   let rot=[-seq[0].c[0]+40,-30],from=rot.slice(),to=rot.slice(),idx=-1,phase='go',pt=0,painted=[],loopFade=1;
   const setUI=()=>{const n=painted.length,p=Math.round(n/197*100);$('[data-gp]').textContent=n?Math.max(1,p):0;$('[data-gc]').textContent=n===1?'1 país':n+' países';$('[data-donut]').style.strokeDashoffset=113.1*(1-Math.min(1,n/197*5))};
